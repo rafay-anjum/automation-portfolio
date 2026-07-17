@@ -37,28 +37,37 @@ Gemini returns the reply as a single block of generated text. Gmail needs the **
 ## Screenshots
 
 **Full Zap overview**
+
 ![Workflow overview](./1-workflow-overview.png)
 
 **Trigger — Facebook Lead Ad**
+
 ![Trigger](./2-trigger-fb.png)
 
 **Airtable — record creation**
+
 ![Airtable record](./3-airtable-record-creation.png)
 
 **Google Gemini — email generation**
+
 ![AI email config](./4-ai-email-config.png)
 
 **Formatter — separate email subject**
+
 ![Email subject](./5-email-subject-separator.png)
 
 **Formatter — separate email body**
+
 ![Email body](./6-email-body-separator.png)
 
 **Formatter — date / time formatting**
+
 ![Submission time](./7-form-submission-time-separator.png)
 
 **Gmail — send reply config**
+
 ![Email reply](./8-email-reply-config.png)
 
 **Slack — team notification**
+
 ![Slack notification](./9-slack-notification-config.png)

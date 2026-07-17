@@ -13,7 +13,7 @@ HubSpot's API allows a limited number of requests in a given time window (100 re
 ## How it works
 
 ```
-Code (generate contacts) → SplitInBatches (size 10) → HTTP Request (POST to HubSpot) → Wait (1s) → loop back
+Code (generate contacts) -> SplitInBatches (size 10) -> HTTP Request (POST to HubSpot) -> Wait (1s) -> loop back
 ```
 
 1. **Code node** — a JavaScript node generates a batch of contact records, each shaped in the n8n item format (`{ json: { ... } }`) with a unique email.
@@ -33,27 +33,33 @@ Code (generate contacts) → SplitInBatches (size 10) → HTTP Request (POST to 
 ## Files
 
 - [`workflow.json`](./workflow.json) — the exported n8n workflow (importable into any n8n instance)
-- Screenshots below
 
 ## Screenshots
 
 **Full workflow**
+
 ![Workflow overview](./01-workflow-overview.png)
 
 **Code node — contact generation**
+
 ![Code node](./02-user-creation-codenode.png)
 
 **SplitInBatches — batch config and loop**
+
 ![Batch splitting](./03-batch-splitting-loop-config.png)
 
 **HTTP Request — HubSpot POST config**
+
 ![HTTP request config](./04-http-request-config.png)
 
 **Wait node — 1 second between batches**
+
 ![Wait node](./05-wait-node-connfig.png)
 
 **Result — contacts created in HubSpot**
+
 ![HubSpot contacts](./06-hubspot-contacts.png)
 
 **Successful execution**
+
 ![Successful execution](./07-Successful-executions.png)
