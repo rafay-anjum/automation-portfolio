@@ -1,0 +1,155 @@
+{
+  "name": "Rate-Limited Contact Import",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9fca7431-4221-454e-b56d-49c8f5d284f1",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "jsCode": "const users = [];\n\nfor (let i = 0; i < 30; i++){\n  users.push({json: {firstname: `User ${i+1}`, lastname: `${i+1}`, email: `user${i+1}@gmail.com`}});\n}\n\nreturn users;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "1326e559-14dc-4e3d-9c16-738ef4b11076",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "batchSize": 10,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        416,
+        0
+      ],
+      "id": "77ca7021-68ff-4480-ba1c-9f794cad0dc2",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/contacts",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"properties\": {\n    \"firstname\": \"{{$json.firstname}}\",\n    \"lastname\": \"{{$json.lastname}}\",\n    \"email\": \"{{$json.email}}\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        672,
+        176
+      ],
+      "id": "78d444ee-e0f5-409b-b6fd-a3c0bab5bfcb",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "2o9nSuQldlPm7veR",
+          "name": "Hubspot Deals & Contacts"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        176
+      ],
+      "id": "b19b9f5f-359f-41a9-9d0a-a0b9898cafa8",
+      "name": "Wait",
+      "webhookId": "878c4443-20f1-4ea4-b538-9d0326cf0ccb"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "00727522-2124-4d4c-bb84-ad558b2d0eb4",
+  "meta": {
+    "instanceId": "0830bc47c9926987c4166398b91aeaf50ead6bcda534d76b17941dd827c7aed2"
+  },
+  "nodeGroups": [],
+  "id": "bcpw7g7ZWhaM0JBt",
+  "tags": []
+}
