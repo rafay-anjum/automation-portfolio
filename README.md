@@ -1,6 +1,6 @@
 # Portfolio
 
-Projects I've built across automation, web development, parallel computing, and AI — as a Computer Science student working toward a backend / integrations engineering role.
+Projects I've built across automation, web development, parallel computing, and AI as a Computer Science student working toward a backend / integrations engineering role.
 
 ## Projects
 
