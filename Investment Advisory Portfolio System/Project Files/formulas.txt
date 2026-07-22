@@ -1,0 +1,169 @@
+PSX STOCK PROFILE — FIELD FORMULAS
+
+Source data  : psx_10_stocks.csv  (daily OHLCV, 2020–2025)
+Output file  : psx_stock_profiles.csv
+
+
+1. COMPANY_NAME
+---------------
+Static lookup table mapping each ticker symbol to its full registered company
+name. Not derived from price data.
+
+   e.g.  ABL  → "Allied Bank Limited"
+         OGDC → "Oil & Gas Development Company"
+
+
+2. SECTOR
+---------
+Static mapping of each ticker to its PSX-listed industry sector.
+
+   e.g.  ABL, HBL → Banking
+         OGDC      → Oil & Gas Exploration
+         SYS       → Technology
+
+
+3. HISTORICAL_GROWTH_CAGR_%  (Compound Annual Growth Rate)
+----------------------------------------------------------
+Measures the annualised percentage growth of the closing price over the full
+2020–2025 period.
+
+   Formula:
+       CAGR (%) = [ (P_last / P_first) ^ (1 / T) − 1 ] × 100
+
+   Where:
+       P_first = CLOSE price on the first available trading day
+       P_last  = CLOSE price on the last available trading day
+       T       = (last_date − first_date).days / 365.25   [fractional years]
+
+   Interpretation:
+       Positive CAGR → stock grew over the period.
+       Negative CAGR → stock declined over the period.
+
+
+4. VOLATILITY_ANNUAL_%  (Annualised Volatility)
+-----------------------------------------------
+Measures how much the stock price fluctuates on a daily basis, scaled to an
+annual figure. Higher volatility = more price uncertainty = higher risk.
+
+   Step 1 — Daily Log Return:
+       r_t = ln( CLOSE_t / CLOSE_{t-1} )
+
+   Step 2 — Daily Standard Deviation:
+       σ_daily = std( r_t )     [standard deviation of all daily log returns]
+
+   Step 3 — Annualise (252 trading days per year):
+       Volatility (%) = σ_daily × √252 × 100
+
+   Interpretation:
+       < 20%  → Low volatility (stable)
+       20–40% → Moderate volatility
+       > 40%  → High volatility (risky)
+
+
+5. DIVIDEND_YIELD_%
+-------------------
+Estimates the annual income an investor receives as a percentage of the stock
+price, based on dividends paid by the company.
+
+   Formula (theoretical):
+       Dividend Yield (%) = (Annual Dividends Per Share / Current Share Price) × 100
+
+   Note:
+       Dividend data is NOT present in the daily OHLCV dataset. The values in
+       psx_stock_profiles.csv are estimated from published PSX dividend
+       announcements and historical payout histories (2020–2025 average).
+       For exact figures, refer to the company's annual reports or the PSX
+       official dividend history page.
+
+   Interpretation:
+       Higher yield → more income-generating stock.
+       Low yield (e.g. SYS ~1.5%) → growth-oriented, reinvests profits.
+       High yield (e.g. EFERT ~11.3%) → income stock, distributes profits.
+
+
+6. STABILITY_SCORE  (0 to 100)
+-------------------------------
+A composite score that rewards consistent, low-volatility performance and
+shallow drawdowns. A higher score means a more stable stock.
+
+   Formula:
+       raw_stability = 100 − (0.6 × Volatility) − (0.4 × |Max_Drawdown|)
+       STABILITY_SCORE = clamp( raw_stability, 0, 100 )
+
+   Where:
+       Volatility    = VOLATILITY_ANNUAL_% (field 4 above)
+       Max_Drawdown  = largest peak-to-trough decline in closing price (%)
+                       computed as:
+                           rolling_max  = cumulative maximum of CLOSE
+                           drawdown_t   = (CLOSE_t − rolling_max_t) / rolling_max_t × 100
+                           Max_Drawdown = min( drawdown_t )   [most negative value]
+
+   Weight rationale:
+       60% weight on volatility  — day-to-day price swings are the primary
+                                    driver of instability.
+       40% weight on max drawdown — deep historical drops indicate structural
+                                    weakness.
+
+   Interpretation:
+       70–100 → Highly stable
+       40–70  → Moderately stable
+       0–40   → Unstable / high fluctuation
+
+
+7. RISK_SCORE  (0 to 100)
+--------------------------
+A composite score that quantifies overall investment risk. A higher score means
+a riskier stock.
+
+   Formula:
+       raw_risk   = (0.5 × Volatility)
+                  + (0.3 × |Max_Drawdown|)
+                  + (0.2 × Downside_Deviation)
+       RISK_SCORE = clamp( raw_risk, 0, 100 )
+
+   Where:
+       Volatility         = VOLATILITY_ANNUAL_% (field 4 above)
+       Max_Drawdown       = |min drawdown| from field 6 above (absolute value)
+       Downside_Deviation = annualised std of NEGATIVE daily log returns only:
+                               neg_returns    = r_t  where r_t < 0
+                               DD_daily       = std( neg_returns )
+                               Downside_Dev   = DD_daily × √252 × 100
+
+   Weight rationale:
+       50% weight on volatility         — total price uncertainty.
+       30% weight on max drawdown       — worst-case historical loss.
+       20% weight on downside deviation — captures asymmetric downside risk
+                                          (ignores upside swings).
+
+   Interpretation:
+       0–25  → Low risk
+       25–50 → Moderate risk
+       50–75 → High risk
+       75+   → Very high risk
+
+
+8. MOMENTUM_TREND_%  (3-Month Price Momentum)
+----------------------------------------------
+Measures whether a stock's price has been rising or falling recently,
+comparing the average price of the last 3 months vs the 3 months before that.
+
+   Step 1 — Recent Average (last ~3 months of trading data):
+       recent_avg = mean( CLOSE of last 63 trading days )
+
+   Step 2 — Prior Average (3–6 months ago):
+       prior_avg  = mean( CLOSE of trading days -126 to -63 )
+
+   Step 3 — Momentum:
+       Momentum (%) = (recent_avg - prior_avg) / prior_avg × 100
+
+   Interpretation:
+       Positive % → stock is trending upward recently (bullish)
+       Negative % → stock is trending downward recently (bearish)
+
+   Note:
+       63 trading days ≈ 3 calendar months (assuming ~21 trading days/month).
+       This is a short-term momentum signal and is weighted 15% in the
+       heuristic scoring system. See week1_documentation.txt for full details.
+
+
+
